@@ -786,14 +786,14 @@
       g.fill();
     }
 
-    // Headline
+    // Headline (no "my sunflower" on the keepsake card)
     g.textAlign = "center";
     g.fillStyle = "#1b1713";
     g.font = 'italic 58px "Fraunces", Georgia, serif';
-    g.fillText(C.heroTitleLine1 || "Happy New Year Eva,", cx, 780);
+    g.fillText("Happy New Year,", cx, 780);
     g.fillStyle = "#9e6b10";
-    g.font = 'italic 64px "Fraunces", Georgia, serif';
-    g.fillText(C.heroTitleLine2 || "my sunflower.", cx, 856);
+    g.font = 'italic 72px "Fraunces", Georgia, serif';
+    g.fillText(`${C.recipientName || "Eva"}.`, cx, 860);
 
     // Subtle divider
     g.strokeStyle = "rgba(27, 23, 19, 0.16)";
