@@ -152,6 +152,10 @@ textarea {
   pointer-events: none;
 }
 
+.site-header[hidden] {
+  display: none;
+}
+
 .site-header > * {
   pointer-events: auto;
 }
@@ -238,7 +242,7 @@ textarea {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: max(56px, calc(env(safe-area-inset-top) + 42px)) 16px
+  padding: max(24px, env(safe-area-inset-top)) 16px
     max(20px, env(safe-area-inset-bottom));
   background: radial-gradient(circle at 50% 35%, #1c2019 0%, #101210 70%);
   overflow-y: auto;
@@ -522,7 +526,7 @@ textarea {
   min-height: 92dvh;
   display: flex;
   align-items: center;
-  padding: max(88px, calc(env(safe-area-inset-top) + 74px)) 0 54px;
+  padding: max(52px, calc(env(safe-area-inset-top) + 32px)) 0 54px;
 }
 
 .hero-layout {
@@ -535,7 +539,7 @@ textarea {
 @media (max-width: 740px) {
   .hero {
     min-height: auto;
-    padding: max(86px, calc(env(safe-area-inset-top) + 70px)) 0 52px;
+    padding: max(48px, calc(env(safe-area-inset-top) + 28px)) 0 52px;
   }
   .hero-layout {
     grid-template-columns: 1fr;
