@@ -166,36 +166,106 @@
     `;
   }
 
-  // ---------- Sky Stars & Warm Sparks Canvas ----------
-  const canvas = $("#sky-canvas");
-  const ctx = canvas ? canvas.getContext("2d") : null;
-  let w = 0;
-  let h = 0;
-  let stars = [];
-  let sparks = [];
-
-  function resize() {
-    if (!canvas || !ctx) return;
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    w = window.innerWidth;
-    h = window.innerHeight;
-    canvas.width = Math.floor(w * dpr);
-    canvas.height = Math.floor(h * dpr);
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-
-    const n = Math.min(68, Math.floor((w * h) / 16000));
-    stars = Array.from({ length: n }, () => ({
-      x: Math.random() * w,
-      y: Math.random() * h,
-      r: Math.random() * 1.1 + 0.35,
-      a: Math.random() * 0.45 + 0.14,
-      phase: Math.random() * Math.PI * 2,
-    }));
+  // ---------- Pre-baked Paper Grain (0ms per frame) ----------
+  function initPaperGrain() {
+    const el = $(".paper-grain");
+    if (!el || reducedMotion) return;
+    const size = 96;
+    const c = document.createElement("canvas");
+    c.width = size;
+    c.height = size;
+    const g = c.getContext("2d");
+    const img = g.createImageData(size, size);
+    const d = img.data;
+    for (let i = 0; i < d.length; i += 4) {
+      const v = (Math.random() * 255) | 0;
+      d[i] = v;
+      d[i + 1] = v;
+      d[i + 2] = v;
+      d[i + 3] = 255;
+    }
+    g.putImageData(img, 0, 0);
+    el.style.backgroundImage = `url(${c.toDataURL("image/png")})`;
   }
 
-  function burstSparks(x, y, count = 30) {
+  // ---------- Event-Driven Sky Stars & Sparks Canvas ----------
+  const canvas = $("#sky-canvas");
+  const ctx = canvas ? canvas.getContext("2d") : null;
+  const starLayer = document.createElement("canvas");
+  const starCtx = starLayer.getContext("2d");
+  let w = 0;
+  let h = 0;
+  let dpr = 1;
+  let sparks = [];
+  let skyRafId = 0;
+  let maxScroll = 1;
+  let filmCenters = [];
+
+  function drawStaticStars() {
+    if (!ctx || !starCtx) return;
+    starLayer.width = canvas.width;
+    starLayer.height = canvas.height;
+    starCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    starCtx.clearRect(0, 0, w, h);
+
+    const n = Math.min(58, Math.floor((w * h) / 18000));
+    starCtx.fillStyle = "#f2ebdc";
+    for (let i = 0; i < n; i++) {
+      const x = Math.random() * w;
+      const y = Math.random() * h;
+      const r = Math.random() * 1.1 + 0.35;
+      starCtx.globalAlpha = Math.random() * 0.45 + 0.16;
+      starCtx.beginPath();
+      starCtx.arc(x, y, r, 0, Math.PI * 2);
+      starCtx.fill();
+    }
+    starCtx.globalAlpha = 1;
+    blitStarLayer();
+  }
+
+  function blitStarLayer() {
+    if (!ctx) return;
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(starLayer, 0, 0);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  function cacheLayoutMetrics() {
+    maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+    const filmGrid = $("#film-grid");
+    if (filmGrid) {
+      filmCenters = $$(".film-card", filmGrid).map(
+        (card) => card.offsetLeft + card.clientWidth / 2
+      );
+    }
+  }
+
+  function resize(force = false) {
+    if (!canvas || !ctx) return;
+    const nw = window.innerWidth;
+    const nh = window.innerHeight;
+    // Ignore minor mobile URL-bar height jitter during scrolling
+    if (!force && nw === w && Math.abs(nh - h) < 120) return;
+    dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    w = nw;
+    h = nh;
+    canvas.width = Math.floor(w * dpr);
+    canvas.height = Math.floor(h * dpr);
+    drawStaticStars();
+    cacheLayoutMetrics();
+  }
+
+  function ensureSkyLoop() {
+    if (skyRafId || reducedMotion) return;
+    skyRafId = requestAnimationFrame(drawSky);
+  }
+
+  function burstSparks(x, y, count = 26) {
     if (reducedMotion) return;
     const palette = ["#f2ebdc", "#ebc052", "#dda328", "#e3a668"];
+    // Keep active spark pool bounded for low-end phones
+    if (sparks.length > 140) sparks.splice(0, sparks.length - 100);
     for (let i = 0; i < count; i++) {
       const ang = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.2;
       const spd = Math.random() * 3 + 1;
@@ -205,11 +275,12 @@
         vx: Math.cos(ang) * spd,
         vy: Math.sin(ang) * spd,
         life: 1,
-        decay: Math.random() * 0.015 + 0.013,
+        decay: Math.random() * 0.018 + 0.016,
         r: Math.random() * 1.8 + 0.8,
         color: palette[i % palette.length],
       });
     }
+    ensureSkyLoop();
   }
 
   function sparkSalvo(rounds = 3) {
@@ -219,30 +290,24 @@
         burstSparks(
           w * (0.2 + Math.random() * 0.6),
           h * (0.16 + Math.random() * 0.28),
-          34
+          28
         );
-      }, i * 350);
+      }, i * 320);
     }
   }
 
-  function drawSky(t) {
+  function drawSky() {
+    skyRafId = 0;
     if (!ctx) return;
-    ctx.clearRect(0, 0, w, h);
 
-    for (const s of stars) {
-      ctx.globalAlpha = s.a * (0.65 + 0.35 * Math.sin(t * 0.001 + s.phase));
-      ctx.fillStyle = "#f2ebdc";
-      ctx.beginPath();
-      ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
-      ctx.fill();
-    }
+    blitStarLayer();
 
     for (let i = sparks.length - 1; i >= 0; i--) {
       const p = sparks[i];
       p.x += p.vx;
       p.y += p.vy;
-      p.vx *= 0.98;
-      p.vy = p.vy * 0.98 + 0.04;
+      p.vx *= 0.97;
+      p.vy = p.vy * 0.97 + 0.045;
       p.life -= p.decay;
       if (p.life <= 0) {
         sparks.splice(i, 1);
@@ -256,24 +321,33 @@
     }
 
     ctx.globalAlpha = 1;
-    requestAnimationFrame(drawSky);
+    // Stop RAF loop completely when idle (0% CPU/GPU while scrolling!)
+    if (sparks.length > 0) {
+      skyRafId = requestAnimationFrame(drawSky);
+    }
   }
 
   function burstPetals(x, y, n = 10) {
     if (reducedMotion) return;
+    const frag = document.createDocumentFragment();
+    const els = [];
     for (let i = 0; i < n; i++) {
       const el = document.createElement("div");
       el.className = "petal-speck";
       const ang = (Math.PI * 2 * i) / n + (Math.random() - 0.5) * 0.3;
-      const dist = 46 + Math.random() * 84;
+      const dist = 46 + Math.random() * 82;
       el.style.left = `${x}px`;
       el.style.top = `${y}px`;
       el.style.setProperty("--dx", `${(Math.cos(ang) * dist).toFixed(1)}px`);
       el.style.setProperty("--dy", `${(Math.sin(ang) * dist - 18).toFixed(1)}px`);
       el.style.setProperty("--rot", `${(Math.random() * 320 - 160).toFixed(0)}deg`);
-      document.body.appendChild(el);
-      setTimeout(() => el.remove(), 1100);
+      frag.appendChild(el);
+      els.push(el);
     }
+    document.body.appendChild(frag);
+    setTimeout(() => {
+      for (const el of els) el.remove();
+    }, 1100);
   }
 
   // ---------- Built-in Warm Piano Audio (Default ON, louder & clear on phones) ----------
@@ -510,25 +584,33 @@
       dotsWrap.appendChild(dot);
     });
 
+    let filmRaf = 0;
+    let lastActiveDot = 0;
     filmGrid.addEventListener(
       "scroll",
       () => {
-        const cards = $$(".film-card", filmGrid);
-        if (!cards.length) return;
-        const center = filmGrid.scrollLeft + filmGrid.clientWidth / 2;
-        let bestIdx = 0;
-        let bestDist = Infinity;
-        cards.forEach((card, idx) => {
-          const cardCenter = card.offsetLeft + card.clientWidth / 2;
-          const dist = Math.abs(center - cardCenter);
-          if (dist < bestDist) {
-            bestDist = dist;
-            bestIdx = idx;
+        if (filmRaf) return;
+        filmRaf = requestAnimationFrame(() => {
+          filmRaf = 0;
+          if (!filmCenters.length) cacheLayoutMetrics();
+          if (!filmCenters.length) return;
+          const center = filmGrid.scrollLeft + filmGrid.clientWidth / 2;
+          let bestIdx = 0;
+          let bestDist = Infinity;
+          for (let idx = 0; idx < filmCenters.length; idx++) {
+            const dist = Math.abs(center - filmCenters[idx]);
+            if (dist < bestDist) {
+              bestDist = dist;
+              bestIdx = idx;
+            }
+          }
+          if (bestIdx !== lastActiveDot) {
+            lastActiveDot = bestIdx;
+            $$(".carousel-dot", dotsWrap).forEach((d, idx) =>
+              d.classList.toggle("is-active", idx === bestIdx)
+            );
           }
         });
-        $$(".carousel-dot", dotsWrap).forEach((d, idx) =>
-          d.classList.toggle("is-active", idx === bestIdx)
-        );
       },
       { passive: true }
     );
@@ -843,7 +925,11 @@
 
   const pad = (n) => String(n).padStart(2, "0");
 
+  let lastLiveText = "";
+  let lastGateText = "";
+
   function tickCountdown() {
+    if (document.hidden) return;
     const diff = targetMs - Date.now();
 
     if (diff <= 0) {
@@ -853,24 +939,21 @@
       const em = Math.floor((elapsed % 3600) / 60);
       const es = elapsed % 60;
 
-      if (cdH) cdH.textContent = "00";
-      if (cdM) cdM.textContent = "00";
-      if (cdS) cdS.textContent = "00";
-      if (daysNote) daysNote.hidden = true;
-      if (gateNote) {
-        gateNote.textContent = `It's ${C.targetYear || 2027}. Happy New Year, ${
-          C.recipientName || "Eva"
-        }.`;
+      const gText = `It's ${C.targetYear || 2027}. Happy New Year, ${C.recipientName || "Eva"}.`;
+      if (gateNote && gText !== lastGateText) {
+        lastGateText = gText;
+        gateNote.textContent = gText;
       }
-      openBtn.disabled = false;
-      openBtn.classList.add("is-unlocked-ready");
-      openBtnText.textContent = "Open the envelope";
 
       if (liveStatus) {
-        liveStatus.textContent =
+        const lText =
           ed > 0
             ? `${C.targetYear || 2027} started ${ed}d ${pad(eh)}h ${pad(em)}m ago`
             : `${C.targetYear || 2027} started ${pad(eh)}h ${pad(em)}m ${pad(es)}s ago`;
+        if (lText !== lastLiveText) {
+          lastLiveText = lText;
+          liveStatus.textContent = lText;
+        }
       }
 
       if (!unlockedAtMidnight) {
@@ -886,46 +969,42 @@
     const mins = Math.floor((totalSec % 3600) / 60);
     const secs = totalSec % 60;
 
-    if (cdH) cdH.textContent = pad(hrs);
-    if (cdM) cdM.textContent = pad(mins);
-    if (cdS) cdS.textContent = pad(secs);
-
     if (liveStatus) {
-      liveStatus.textContent =
+      const lText =
         days > 0
           ? `${C.targetYear || 2027} arrives in ${days}d ${pad(hrs)}h ${pad(mins)}m`
           : `${C.targetYear || 2027} arrives in ${pad(hrs)}h ${pad(mins)}m ${pad(secs)}s`;
-    }
-
-    if (daysNote) {
-      if (days > 0) {
-        daysNote.hidden = false;
-        daysNote.textContent = `${days} day${days > 1 ? "s" : ""} left`;
-      } else {
-        daysNote.hidden = true;
+      if (lText !== lastLiveText) {
+        lastLiveText = lText;
+        liveStatus.textContent = lText;
       }
     }
 
-    openBtn.disabled = false;
-    openBtn.classList.add("is-unlocked-ready");
-    openBtnText.textContent = "Open the envelope";
-    if (gateNote) {
-      gateNote.textContent = "A small page for you, whenever you’re ready to open it.";
+    const gText = "A small page for you, whenever you’re ready to open it.";
+    if (gateNote && gText !== lastGateText) {
+      lastGateText = gText;
+      gateNote.textContent = gText;
     }
   }
 
-  // ---------- Reading Progress Line ----------
+  // ---------- GPU-Only Reading Progress Line ----------
   function setupScrollUI() {
     const bar = $("#read-progress-fill");
+    let raf = 0;
+
+    const update = () => {
+      raf = 0;
+      if (!bar) return;
+      const ratio = Math.min(1, Math.max(0, window.scrollY / maxScroll));
+      bar.style.transform = `scaleX(${ratio.toFixed(4)})`;
+    };
 
     const onScroll = () => {
-      const max = document.documentElement.scrollHeight - window.innerHeight;
-      const pct = max > 0 ? Math.min(100, Math.max(0, (window.scrollY / max) * 100)) : 0;
-      if (bar) bar.style.width = `${pct}%`;
+      if (!raf) raf = requestAnimationFrame(update);
     };
 
     window.addEventListener("scroll", onScroll, { passive: true });
-    onScroll();
+    update();
   }
 
   // ---------- Open Envelope & Scroll Reveals ----------
@@ -944,34 +1023,43 @@
           }
         });
       },
-      { threshold: 0.1 }
+      { threshold: 0.06, rootMargin: "0px 0px -24px 0px" }
     );
     els.forEach((e) => io.observe(e));
   }
 
   function openEnvelope() {
     if (openBtn.disabled) return;
-    const r = openBtn.getBoundingClientRect();
-    burstPetals(r.left + r.width / 2, r.top + r.height / 2, 14);
-    sparkSalvo(3);
     startAudio();
 
     const exp = $("#experience");
+    const gate = $("#gate-screen");
     exp.classList.remove("is-hidden");
     exp.setAttribute("aria-hidden", "false");
     document.body.classList.remove("is-locked");
-    $("#gate-screen").classList.add("is-opened");
 
     requestAnimationFrame(() => {
-      window.scrollTo({ top: 0, behavior: "instant" });
+      window.scrollTo(0, 0);
+      cacheLayoutMetrics();
       setupReveals();
       setupScrollUI();
+      gate.classList.add("is-opened");
     });
+
+    setTimeout(() => {
+      sparkSalvo(2);
+      burstPetals(w / 2, h * 0.42, 10);
+    }, 180);
+
+    setTimeout(() => {
+      gate.style.display = "none";
+    }, 900);
   }
 
   // ---------- Bind Events ----------
   function bindEvents() {
-    window.addEventListener("resize", resize);
+    window.addEventListener("resize", () => resize(false), { passive: true });
+    window.addEventListener("load", cacheLayoutMetrics, { passive: true });
     openBtn.addEventListener("click", openEnvelope);
 
     if (musicBtn) {
@@ -1072,9 +1160,9 @@
 
   // ---------- Init ----------
   document.body.classList.add("is-locked");
+  initPaperGrain();
   populate();
-  resize();
-  requestAnimationFrame(drawSky);
+  resize(true);
   tickCountdown();
   setInterval(tickCountdown, 1000);
   bindEvents();
