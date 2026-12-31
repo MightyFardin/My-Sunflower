@@ -276,13 +276,15 @@
     }
   }
 
-  // ---------- Soft Built-in Felt-Piano Audio with Smooth Fade ----------
+  // ---------- Built-in Warm Piano Audio (Default ON, louder & clear on phones) ----------
   const musicBtn = $("#music-btn");
   const musicLabel = $("#music-label");
   const customAudio = $("#custom-audio");
   let playing = false;
+  let userMuted = false;
   let audioCtx = null;
   let masterGain = null;
+  let compressor = null;
   let loopId = null;
   let stepIdx = 0;
 
@@ -296,68 +298,137 @@
   function playNote(freq) {
     if (!audioCtx || audioCtx.state !== "running" || !masterGain) return;
     const now = audioCtx.currentTime;
+
     const osc = audioCtx.createOscillator();
+    const shimmer = audioCtx.createOscillator();
+    const shimmerGain = audioCtx.createGain();
     const filter = audioCtx.createBiquadFilter();
     const gain = audioCtx.createGain();
 
+    // Richer piano/music-box timbre that carries clearly on phone speakers
     osc.type = "triangle";
     osc.frequency.setValueAtTime(freq, now);
 
+    shimmer.type = "sine";
+    shimmer.frequency.setValueAtTime(freq * 2, now);
+    shimmerGain.gain.setValueAtTime(0.22, now);
+
     filter.type = "lowpass";
-    filter.frequency.setValueAtTime(860, now);
+    filter.frequency.setValueAtTime(2200, now);
 
     gain.gain.setValueAtTime(0.0001, now);
-    gain.gain.exponentialRampToValueAtTime(0.28, now + 0.055);
-    gain.gain.exponentialRampToValueAtTime(0.0001, now + 2.6);
+    gain.gain.exponentialRampToValueAtTime(0.58, now + 0.04);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 2.55);
 
     osc.connect(filter);
+    shimmer.connect(shimmerGain);
+    shimmerGain.connect(filter);
     filter.connect(gain);
     gain.connect(masterGain);
 
     osc.start(now);
-    osc.stop(now + 2.7);
+    shimmer.start(now);
+    osc.stop(now + 2.65);
+    shimmer.stop(now + 2.65);
   }
 
-  async function startAudio() {
-    if (playing) return;
+  function setMusicUI(on) {
+    musicBtn.setAttribute("aria-pressed", String(on));
+    musicLabel.textContent = on ? "sound on" : "sound off";
+  }
+
+  function removeGestureUnlock() {
+    window.removeEventListener("pointerdown", onFirstGesture);
+    window.removeEventListener("touchstart", onFirstGesture);
+    window.removeEventListener("click", onFirstGesture);
+    window.removeEventListener("keydown", onFirstGesture);
+  }
+
+  function onFirstGesture(e) {
+    if (e.target && e.target.closest && e.target.closest("#music-btn")) return;
+    if (userMuted) {
+      removeGestureUnlock();
+      return;
+    }
+    startAudio();
+  }
+
+  function bindGestureUnlock() {
+    window.addEventListener("pointerdown", onFirstGesture, { passive: true });
+    window.addEventListener("touchstart", onFirstGesture, { passive: true });
+    window.addEventListener("click", onFirstGesture, { passive: true });
+    window.addEventListener("keydown", onFirstGesture, { passive: true });
+  }
+
+  function startNoteLoop() {
+    if (loopId) return;
+    playNote(notes[stepIdx % notes.length]);
+    stepIdx++;
+    loopId = setInterval(() => {
+      playNote(notes[stepIdx % notes.length]);
+      stepIdx++;
+    }, 680);
+  }
+
+  async function startAudio({ fromUser = false } = {}) {
+    if (userMuted && !fromUser) return;
+    if (fromUser) userMuted = false;
+
     if (C.musicUrl && customAudio) {
       try {
         if (!customAudio.src) customAudio.src = C.musicUrl;
-        customAudio.volume = 0.55;
+        customAudio.volume = 0.95;
         await customAudio.play();
         playing = true;
+        setMusicUI(true);
+        removeGestureUnlock();
       } catch {
-        return;
+        setMusicUI(true);
       }
-    } else {
-      const AC = window.AudioContext || window.webkitAudioContext;
-      if (!AC) return;
-      if (!audioCtx) {
-        audioCtx = new AC();
-        masterGain = audioCtx.createGain();
-        masterGain.gain.setValueAtTime(0.0001, audioCtx.currentTime);
-        masterGain.connect(audioCtx.destination);
-      }
-      if (audioCtx.state === "suspended") {
-        await audioCtx.resume().catch(() => {});
-      }
-      masterGain.gain.cancelScheduledValues(audioCtx.currentTime);
-      masterGain.gain.setValueAtTime(0.001, audioCtx.currentTime);
-      masterGain.gain.exponentialRampToValueAtTime(0.28, audioCtx.currentTime + 0.6);
-
-      playing = true;
-      playNote(notes[stepIdx % notes.length]);
-      stepIdx++;
-      loopId = setInterval(() => {
-        playNote(notes[stepIdx % notes.length]);
-        stepIdx++;
-      }, 720);
+      return;
     }
-    musicBtn.setAttribute("aria-pressed", "true");
-    musicLabel.textContent = "sound on";
+
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+
+    if (!audioCtx) {
+      audioCtx = new AC();
+      masterGain = audioCtx.createGain();
+      compressor = audioCtx.createDynamicsCompressor();
+      compressor.threshold.setValueAtTime(-16, audioCtx.currentTime);
+      compressor.knee.setValueAtTime(18, audioCtx.currentTime);
+      compressor.ratio.setValueAtTime(4, audioCtx.currentTime);
+      compressor.attack.setValueAtTime(0.01, audioCtx.currentTime);
+      compressor.release.setValueAtTime(0.18, audioCtx.currentTime);
+
+      masterGain.gain.setValueAtTime(0.0001, audioCtx.currentTime);
+      masterGain.connect(compressor);
+      compressor.connect(audioCtx.destination);
+    }
+
+    if (audioCtx.state === "suspended") {
+      await audioCtx.resume().catch(() => {});
+    }
+
+    if (audioCtx.state !== "running") {
+      // Browser blocked autoplay until first tap — stay visibly ON & arm unlock listener
+      setMusicUI(true);
+      return;
+    }
+
+    masterGain.gain.cancelScheduledValues(audioCtx.currentTime);
+    masterGain.gain.setValueAtTime(Math.max(0.001, masterGain.gain.value), audioCtx.currentTime);
+    masterGain.gain.exponentialRampToValueAtTime(0.95, audioCtx.currentTime + 0.35);
+
+    playing = true;
+    startNoteLoop();
+    setMusicUI(true);
+    removeGestureUnlock();
   }
 
   function stopAudio() {
+    userMuted = true;
+    removeGestureUnlock();
     if (customAudio && !customAudio.paused) customAudio.pause();
     if (loopId) {
       clearInterval(loopId);
@@ -368,8 +439,7 @@
       masterGain.gain.setTargetAtTime(0.0001, audioCtx.currentTime, 0.08);
     }
     playing = false;
-    musicBtn.setAttribute("aria-pressed", "false");
-    musicLabel.textContent = "sound off";
+    setMusicUI(false);
   }
 
   // ---------- Populate Content ----------
@@ -920,8 +990,12 @@
     openBtn.addEventListener("click", openEnvelope);
 
     musicBtn.addEventListener("click", () => {
-      if (playing) stopAudio();
-      else startAudio();
+      const isActivelyAudible =
+        playing &&
+        ((C.musicUrl && customAudio && !customAudio.paused) ||
+          (audioCtx && audioCtx.state === "running"));
+      if (isActivelyAudible) stopAudio();
+      else startAudio({ fromUser: true });
     });
 
     const heroFlower = $("#hero-flower");
@@ -1017,4 +1091,6 @@
   tickCountdown();
   setInterval(tickCountdown, 1000);
   bindEvents();
+  bindGestureUnlock();
+  startAudio();
 })();
