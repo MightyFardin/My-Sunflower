@@ -333,8 +333,8 @@
   }
 
   function setMusicUI(on) {
-    musicBtn.setAttribute("aria-pressed", String(on));
-    musicLabel.textContent = on ? "sound on" : "sound off";
+    if (musicBtn) musicBtn.setAttribute("aria-pressed", String(on));
+    if (musicLabel) musicLabel.textContent = on ? "sound on" : "sound off";
   }
 
   function removeGestureUnlock() {
@@ -974,14 +974,16 @@
     window.addEventListener("resize", resize);
     openBtn.addEventListener("click", openEnvelope);
 
-    musicBtn.addEventListener("click", () => {
-      const isActivelyAudible =
-        playing &&
-        ((C.musicUrl && customAudio && !customAudio.paused) ||
-          (audioCtx && audioCtx.state === "running"));
-      if (isActivelyAudible) stopAudio();
-      else startAudio({ fromUser: true });
-    });
+    if (musicBtn) {
+      musicBtn.addEventListener("click", () => {
+        const isActivelyAudible =
+          playing &&
+          ((C.musicUrl && customAudio && !customAudio.paused) ||
+            (audioCtx && audioCtx.state === "running"));
+        if (isActivelyAudible) stopAudio();
+        else startAudio({ fromUser: true });
+      });
+    }
 
     const heroFlower = $("#hero-flower");
     const tapHeroFlower = () => {
