@@ -914,28 +914,14 @@
     }
   }
 
-  // ---------- Scroll Progress & Active Mobile Dock ----------
+  // ---------- Reading Progress Line ----------
   function setupScrollUI() {
     const bar = $("#read-progress-fill");
-    const dockLinks = $$(".dock-link");
 
     const onScroll = () => {
       const max = document.documentElement.scrollHeight - window.innerHeight;
       const pct = max > 0 ? Math.min(100, Math.max(0, (window.scrollY / max) * 100)) : 0;
       if (bar) bar.style.width = `${pct}%`;
-
-      if (dockLinks.length) {
-        let activeId = "";
-        dockLinks.forEach((link) => {
-          const sec = document.getElementById(link.dataset.section);
-          if (sec && sec.getBoundingClientRect().top <= window.innerHeight * 0.42) {
-            activeId = link.dataset.section;
-          }
-        });
-        dockLinks.forEach((link) =>
-          link.classList.toggle("is-active", link.dataset.section === activeId)
-        );
-      }
     };
 
     window.addEventListener("scroll", onScroll, { passive: true });
@@ -973,7 +959,6 @@
     const exp = $("#experience");
     exp.classList.remove("is-hidden");
     exp.setAttribute("aria-hidden", "false");
-    $("#mobile-dock").classList.remove("is-hidden");
     document.body.classList.remove("is-locked");
     $("#gate-screen").classList.add("is-opened");
 
