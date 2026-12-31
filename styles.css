@@ -1432,14 +1432,8 @@ textarea {
 .site-footer {
   margin-top: clamp(44px, 7vw, 72px);
   padding-top: 20px;
-  padding-bottom: 18px;
+  padding-bottom: max(22px, env(safe-area-inset-bottom));
   border-top: 1px solid var(--line-dark);
-}
-
-@media (max-width: 720px) {
-  .site-footer {
-    padding-bottom: calc(var(--dock-h) + 28px + env(safe-area-inset-bottom));
-  }
 }
 
 .footer-row {
