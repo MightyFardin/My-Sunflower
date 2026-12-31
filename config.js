@@ -1,6 +1,6 @@
 // ============================================================
 //  EDIT THIS FILE TO PERSONALIZE (Fardin -> Eva, my sunflower)
-//  বদলাতে চাইলে শুধু নিচের লেখা বা ছবির পাথ এডিট করো
+//  Local preview only — push korar age shob dekhe nao
 // ============================================================
 
 window.SITE_CONFIG = {
@@ -8,60 +8,57 @@ window.SITE_CONFIG = {
   recipientNickname: "my sunflower",
   senderName: "Fardin",
 
-  // Midnight unlock target (12:00 AM, Jan 1, 2027, Bangladesh UTC+06:00)
+  // Midnight target (12:00 AM, Jan 1, 2027, Bangladesh UTC+06:00)
   countdownTarget: "2027-01-01T00:00:00+06:00",
   targetYear: 2027,
 
-  // Currently unlocked for previewing ("apatoto open rakho").
-  // Change to true right before sending the link to Eva!
+  // Unlocked (open envelope directly)
   lockUntilMidnight: false,
   previewKey: "fardin",
 
   // Optional: drop an MP3 file in the folder (e.g. "song.mp3") and set its path here.
-  // Leave empty to use the built-in soft piano-style lullaby.
   musicUrl: "",
 
   dateStamp: "31 · 12 · 2026",
   headerLabel: "fardin → eva · my sunflower",
 
-  // Exact hero wording requested
+  // Hero
   heroTitleLine1: "Happy New Year Eva,",
   heroTitleLine2: "my sunflower.",
   heroLine:
-    "I'm not great at writing big speeches, so I made you a small corner of the internet instead. Scroll through whenever you have a few quiet minutes.",
+    "I'm not good at saying things out loud, so I made this for you instead. Just read it slowly, okay? Don't rush past it.",
 
-  // 01 / Film-frame snapshots (swipeable on phone, 2x2 grid on desktop).
-  // Put real photos in a "photos" folder and set photo: "photos/1.jpg".
+  // 01 / Film-frame snapshots
   snapshots: [
     {
       frame: "01",
       tag: "2026",
       title: "The random talks",
-      note: "Messages that started with one dumb question and somehow turned into a two-hour conversation.",
+      note: "One tiny message turns into hours, and somehow we still don't run out of things to say.",
       photo: "",
       sketch: "sunflower",
     },
     {
       frame: "02",
       tag: "2026",
-      title: "No filter needed",
-      note: "Being able to say whatever is actually on my mind without having to dress it up.",
+      title: "No pretending around you",
+      note: "With you, I don't have to act okay or act smart. I just get to be myself, and you never make me feel weird for it.",
       photo: "",
       sketch: "sprig",
     },
     {
       frame: "03",
       tag: "2026",
-      title: "The quiet check-ins",
-      note: "Checking in on the days when life got heavy, even when neither of us wanted to talk much.",
+      title: "Time never waits for us",
+      note: "We always have way too much to tell each other, and somehow the clock runs out before we're even half done talking.",
       photo: "",
       sketch: "moon",
     },
     {
       frame: "04",
       tag: "2027",
-      title: "Still counting",
-      note: "Another year down, hopefully a lot more good memories ahead. Don't forget the treat.",
+      title: "Still not done talking",
+      note: "Another year gone, and I still smile every time your name pops up on my screen. Still owe me that treat though.",
       photo: "",
       sketch: "sun",
     },
@@ -72,22 +69,22 @@ window.SITE_CONFIG = {
     {
       num: "01",
       front: "You actually listen",
-      back: "Not just waiting for your turn to reply. Even when I'm overthinking something dumb, you hear me out properly.",
+      back: "Not just waiting for your turn to reply. Even when I'm rambling about the dumbest stuff, you stay right there and listen like it matters.",
     },
     {
       num: "02",
-      front: "You handle things well",
-      back: "You've had days that weren't easy, and you still pushed through without making a big show out of it. I respect that a lot.",
+      front: "You're stronger than you know",
+      back: "You carry way more than you let on. I see how hard you try even on the days you feel tired, and I'm honestly so proud of you.",
     },
     {
       num: "03",
-      front: "You fix the mood",
-      back: "Half the things we laugh at aren't even that funny — it's mostly just because we're talking about them.",
+      front: "My favorite part of the day",
+      back: "Doesn't matter how messy or boring my day was — five minutes of talking to you and everything feels a little lighter again.",
     },
     {
       num: "04",
-      front: "I'm glad you stayed",
-      back: "People drift pretty easily once life gets busy. Thank you for actually staying real and sticking around.",
+      front: "Thank you for staying",
+      back: "People change, get busy, fade out. You didn't. I don't think you even realize how rare that is, or how much it means to me.",
     },
   ],
 
@@ -99,8 +96,8 @@ window.SITE_CONFIG = {
       title: "you're overthinking",
       stamp: "BREATHE",
       body: [
-        "Pause for a second. Nine times out of ten, the worst-case version your brain just made up isn't actually going to happen.",
-        "Put the phone down for five minutes, grab some water, and if it's still loud in your head — text me. You don't have to solve everything tonight.",
+        "Hey, stop for a second. Your head is making it way scarier than it actually is — you do this every time and you always end up okay.",
+        "Drink some water, take a breath, and text me. Even if it's late. You don't have to sit alone with all that noise in your head.",
       ],
     },
     {
@@ -109,53 +106,56 @@ window.SITE_CONFIG = {
       title: "you had a long day",
       stamp: "REST",
       body: [
-        "You don't have to be productive or cheerful every single day. Some days just getting through it is more than enough.",
-        "Eat something proper, skip the guilt about whatever stayed unfinished, and let tomorrow handle tomorrow.",
+        "You've done enough for today, Eva. Seriously. You don't have to be strong or smiling all the time.",
+        "Eat something proper, rest your eyes, and leave the rest for tomorrow. I'm proud of you just for getting through today.",
       ],
     },
     {
       id: "reminder",
       label: "open when",
       title: "you forget your worth",
-      stamp: "REAL TALK",
+      stamp: "FOR REAL",
       body: [
-        "You're genuinely one of the kindest, most steady people I know — even when you don't see it in yourself.",
-        "If anyone makes you doubt that this year, come back and read this. You're doing way better than you think.",
+        "If I could show you how I see you for even one minute, you'd stop doubting yourself forever.",
+        "You're genuinely good-hearted, rare, and irreplaceable to me. Don't let a bad day or the wrong person ever make you forget that.",
       ],
     },
   ],
 
   // 04 / Interactive "Pick a petal" lines for 2027
   petals: [
-    "Drink some water right now. Seriously.",
-    "Most of the things stressing you out today won't matter in six months.",
-    "You're allowed to say no without writing a whole paragraph explaining why.",
-    "Call me before you spiral over a weird text.",
-    "Take a photo of the sky next time it looks good and send it.",
-    "Something genuinely good is going to surprise you in 2027.",
-    "Don't shrink yourself just to make other people comfortable.",
-    "You still owe me a treat, by the way. I haven't forgotten.",
-    "Good sleep fixes like 60% of bad moods. Go rest when you're tired.",
-    "I'm rooting for you quietly, even on days we barely talk.",
+    "Drink water right now. Yes, I mean it.",
+    "I'm always one text away — don't hesitate just because it's late.",
+    "You're allowed to say no without feeling guilty about it.",
+    "Before you spiral over something, just tell me first.",
+    "Send me a random picture of the sky next time it looks pretty.",
+    "I genuinely hope 2027 gives you back half the peace you give everyone else.",
+    "Don't ever shrink yourself for people who can't appreciate you.",
+    "You still owe me a treat, Eva. I'm keeping count.",
+    "Go to sleep when you're tired. Tomorrow can wait.",
+    "No matter how busy we get, disappearing or giving space is officially banned.",
   ],
 
   // 05 / Main letter
   letterGreeting: "Eva, my sunflower,",
   letterParagraphs: [
-    "2026 went by way too fast. Looking back, most of it was a mix of random stress, late nights, and trying to figure things out — and honestly, having you around made the whole year a lot easier to deal with.",
-    "I don't really say this stuff on normal days because it's easier to just joke around and annoy you, so I'm saying it properly tonight: I'm genuinely grateful you're my best friend. Not everyone turns out to be as steady, kind, and honest as you are.",
-    "For 2027, I just hope life is kind to you. I hope the things you've been quietly worrying about fall into place, you have way more good days than rough ones, and you remember to take care of yourself instead of only worrying about everyone else.",
-    "Whatever happens this year, if you ever need to rant, laugh at nothing, or just not be alone with your thoughts — text or call. Same deal as last year.",
-    "Happy New Year Eva, my sunflower. Glad I get to start 2027 with you still in my corner.",
+    "2026 went by way too fast, didn't it? Sometimes I wish we had a pause button — especially on those days when we're halfway through talking about everything and nothing, and suddenly hours are gone and it's way past midnight.",
+    "I joke around a lot and act like I don't take anything seriously, so I never really say this properly: having you in my life changed how my whole year felt. Even when everything around me felt heavy or messy, hearing from you made things feel manageable again. You became the person I want to tell every stupid little update to first.",
+    "I hope you know how much I actually care about you. I notice the little things — when you're tired, when you're pretending you're fine, when you're trying so hard to hold everything together for everyone else. You never have to pretend with me, okay? You can be sad, quiet, annoying, lost — whatever you are that day, I'm still not going anywhere.",
+    "For 2027, I don't have some big fancy wish — I just want you genuinely happy. I want you sleeping peacefully at night, worrying less about everything, and finally getting back all the love and kindness you keep handing out to everyone else.",
+    "I don't know everything 2027 is going to throw at us, and life will probably try to keep us busy. But remember the rule between us — no space allowed, okay? We don't drift, we don't go quiet on each other, and you never have to handle a single thing alone. I'm always going to be right here looking for your name on my screen, waiting to hear every detail of your day.",
+    "Thank you for letting me be close to you, for laughing with me, and for staying. I'm really, really lucky it's you.",
+    "Happy New Year Eva, my sunflower. Don't cry reading this, okay? Wait — maybe a little.",
   ],
-  letterSignoff: "Always around,",
+  letterSignoff: "Always right here,",
 
   // One-click reply line
-  replyText: "Saw the page, Fardin. Happy New Year 2027 🌻",
+  replyText: "Just read the whole thing, Fardin. Happy New Year 2027 🌻",
 
-  // Closing section & Keepsake card message
+  // Closing section & Keepsake card
   closingKicker: "one last thing",
-  closingLine: "Hope 2027 is genuinely kind to you — and if you ever need a smile on a rough day, this page stays here.",
+  closingLine:
+    "Out of all the people I could've met in this life, I'm just really glad I got you. Please stay safe, stay happy, and stay right here in 2027 too.",
   keepsakeQuote:
     "Thank you for making 2026 easier just by being around. Hope 2027 brings you calmer days, real laughs, and everything you've been quietly hoping for.",
   keepsakeSubline: "always around · 2027",
