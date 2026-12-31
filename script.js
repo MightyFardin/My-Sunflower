@@ -789,12 +789,12 @@
     c.height = 1350;
     const g = c.getContext("2d");
 
-    // Warm matte paper background
-    g.fillStyle = "#101210";
+    // Warm dusk outer frame
+    g.fillStyle = "#242a21";
     g.fillRect(0, 0, c.width, c.height);
 
     // Cream stationery card inset
-    g.fillStyle = "#f2ead8";
+    g.fillStyle = "#f7f1e3";
     g.fillRect(68, 76, 944, 1198);
 
     // Hairline border inside card
