@@ -4,26 +4,26 @@
    ===================================================================== */
 
 :root {
-  --bg: #101210;
-  --bg-card: #161815;
-  --bg-paper: #f2ead8;
-  --bg-paper-deep: #e8dcc2;
+  --bg: #20251e;
+  --bg-card: #2a3127;
+  --bg-paper: #f7f1e3;
+  --bg-paper-deep: #ede2c9;
 
   --ink: #1b1713;
   --ink-soft: #4c4237;
-  --ink-muted: #7b6f5f;
+  --ink-muted: #766a59;
 
-  --cream: #f2ebdc;
-  --cream-soft: rgba(242, 235, 220, 0.8);
-  --cream-muted: rgba(242, 235, 220, 0.5);
+  --cream: #fbf5e8;
+  --cream-soft: rgba(251, 245, 232, 0.9);
+  --cream-muted: rgba(251, 245, 232, 0.68);
 
-  --ochre: #dda328;
-  --ochre-bright: #ebc052;
-  --ochre-dark: #9e6b10;
-  --sage: #677d5c;
-  --rust: #8f4726;
+  --ochre: #e8b034;
+  --ochre-bright: #f5cd62;
+  --ochre-dark: #a67112;
+  --sage: #768f69;
+  --rust: #9b4e2b;
 
-  --line-dark: rgba(242, 235, 220, 0.14);
+  --line-dark: rgba(251, 245, 232, 0.2);
   --line-paper: rgba(27, 23, 19, 0.14);
 
   --font-serif: "Fraunces", "Hind Siliguri", Georgia, serif;
@@ -51,7 +51,7 @@ body {
   min-height: 100dvh;
   font-family: var(--font-body);
   color: var(--cream);
-  background: radial-gradient(circle at 50% 0%, #191d17 0%, var(--bg) 62%);
+  background: radial-gradient(circle at 50% 0%, #343d2f 0%, #242a21 48%, var(--bg) 100%);
   overflow-x: clip;
   -webkit-font-smoothing: antialiased;
   touch-action: manipulation;
@@ -239,7 +239,7 @@ textarea {
   justify-content: center;
   padding: max(24px, env(safe-area-inset-top)) 16px
     max(20px, env(safe-area-inset-bottom));
-  background: radial-gradient(circle at 50% 35%, #1c2019 0%, #101210 70%);
+  background: radial-gradient(circle at 50% 35%, #353e30 0%, #21271e 72%);
   overflow-y: auto;
   transition: opacity 0.8s var(--ease), transform 0.8s var(--ease),
     visibility 0.8s ease;
@@ -583,7 +583,7 @@ textarea {
   border-radius: 3px;
   font-size: 0.66rem;
   color: var(--ochre);
-  background: rgba(22, 24, 21, 0.7);
+  background: rgba(42, 49, 39, 0.78);
 }
 
 .hero-actions {
@@ -788,7 +788,7 @@ textarea {
   position: relative;
   width: 100%;
   aspect-ratio: 4 / 3;
-  background: #1d211b;
+  background: #31392d;
   border-radius: 2px;
   overflow: hidden;
   display: flex;
@@ -885,7 +885,7 @@ textarea {
 }
 
 .note-front {
-  background: #171a16;
+  background: #2a3127;
   border: 1px solid var(--line-dark);
   color: var(--cream);
 }
@@ -1239,7 +1239,7 @@ textarea {
   border: 1px solid rgba(242, 235, 220, 0.14);
   border-radius: 3px;
   padding: 12px;
-  background: #101210;
+  background: #20251e;
   color: var(--cream);
   font-family: var(--font-body);
   font-size: 16px;
@@ -1399,7 +1399,7 @@ textarea {
   gap: 20px;
   padding: 22px 24px;
   border-radius: 5px;
-  background: #171b15;
+  background: #2a3226;
   border: 1px solid rgba(235, 192, 82, 0.24);
 }
 
@@ -1589,7 +1589,7 @@ textarea {
 .modal-media {
   width: 100%;
   aspect-ratio: 4 / 3;
-  background: #1d211b;
+  background: #31392d;
   border-radius: 3px;
   overflow: hidden;
   display: flex;
@@ -1661,7 +1661,7 @@ textarea {
   border-radius: 4px;
   overflow: hidden;
   border: 1px solid rgba(27, 23, 19, 0.16);
-  background: #101210;
+  background: #20251e;
 }
 
 .keepsake-preview-wrap img {
