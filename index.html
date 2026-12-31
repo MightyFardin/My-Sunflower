@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#101210" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <title>Happy New Year Eva, my sunflower · 2027</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400;1,9..144,500&family=Hind+Siliguri:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <!-- Analog paper grain + quiet sky canvas -->
+    <div class="paper-grain" aria-hidden="true"></div>
+    <canvas id="sky-canvas" aria-hidden="true"></canvas>
+
+    <!-- Thin hairline reading progress bar -->
+    <div class="read-progress" aria-hidden="true">
+      <div id="read-progress-fill" class="read-progress__fill"></div>
+    </div>
+
+    <!-- Minimal editorial top bar -->
+    <header class="site-header">
+      <span id="header-label" class="mono-meta header-label">fardin → eva · my sunflower</span>
+      <button
+        id="music-btn"
+        class="sound-toggle"
+        type="button"
+        aria-pressed="false"
+        aria-label="Toggle background music"
+      >
+        <span class="sound-bars" aria-hidden="true">
+          <i></i><i></i><i></i>
+        </span>
+        <span id="music-label">sound off</span>
+      </button>
+    </header>
+
+    <!-- =====================================================
+         MIDNIGHT LOCK / SEALED ENVELOPE GATE
+         ===================================================== -->
+    <section id="gate-screen" class="gate-screen" aria-label="Midnight envelope lock">
+      <div class="gate-wrap">
+        <div class="envelope-card">
+          <div class="env-top-meta">
+            <span id="gate-stamp" class="mono-meta">31 · 12 · 2026</span>
+            <span class="postmark" aria-hidden="true">NEW YEAR<br />2027</span>
+          </div>
+
+          <div class="env-illustration" id="gate-flower" aria-hidden="true"></div>
+
+          <p class="env-label mono-meta">for</p>
+          <h1 id="gate-name" class="env-title">Eva</h1>
+          <p id="gate-nick" class="env-nick">my sunflower</p>
+          <p id="gate-note" class="env-note">
+            A small page for you, whenever you’re ready to open it.
+          </p>
+
+          <button id="open-btn" class="seal-btn is-unlocked-ready" type="button">
+            <span id="open-btn-text">Open the envelope</span>
+          </button>
+
+          <p id="from-line" class="env-from">from Fardin</p>
+        </div>
+
+        <p class="gate-footnote mono-meta">turn sound on once it opens</p>
+      </div>
+    </section>
+
+    <!-- =====================================================
+         UNLOCKED EXPERIENCE (Mobile-First Editorial Scrapbook)
+         ===================================================== -->
+    <main id="experience" class="experience is-hidden" aria-hidden="true">
+      <!-- Intro Hero -->
+      <section id="top" class="hero">
+        <div class="container hero-layout">
+          <div class="hero-text">
+            <p class="mono-meta hero-kicker reveal">01 · 01 · 2027 — 12:00 AM</p>
+            <h1 class="hero-title reveal">
+              <span id="hero-title-1">Happy New Year Eva,</span><br />
+              <span id="hero-title-2" class="italic-accent">my sunflower.</span>
+            </h1>
+            <p id="hero-line" class="hero-copy reveal"></p>
+
+            <p id="live-status-line" class="live-status mono-meta reveal"></p>
+
+            <div class="hero-actions reveal">
+              <a href="#letter-section" class="btn-inline-primary">Read the letter ↓</a>
+              <a href="#snapshots" class="link-btn link-btn--muted">start from the top</a>
+            </div>
+          </div>
+
+          <div
+            id="hero-flower"
+            class="hero-botanical interactive-flower reveal"
+            role="button"
+            tabindex="0"
+            aria-label="Tap the sunflower to scatter petals"
+          ></div>
+        </div>
+      </section>
+
+      <div class="container"><hr class="hairline" /></div>
+
+      <!-- 01 / Film Strip Snapshots (Horizontal swipe on mobile) -->
+      <section id="snapshots" class="section">
+        <div class="container">
+          <div class="section-intro reveal">
+            <span class="mono-meta section-index">01 / looking back</span>
+            <h2 class="section-heading">A few things from 2026</h2>
+            <p class="section-sub swipe-hint">Swipe sideways · tap any frame</p>
+          </div>
+        </div>
+
+        <div class="container container--carousel">
+          <div id="film-grid" class="film-grid"></div>
+          <div id="film-dots" class="carousel-dots" aria-hidden="true"></div>
+        </div>
+      </section>
+
+      <div class="container"><hr class="hairline" /></div>
+
+      <!-- 02 / Folded Note Flip Cards -->
+      <section id="notes-section" class="section">
+        <div class="container">
+          <div class="section-intro reveal">
+            <span class="mono-meta section-index">02 / honest notes</span>
+            <h2 class="section-heading">Things I don't say enough</h2>
+            <p class="section-sub">Tap any card to flip it over.</p>
+          </div>
+
+          <div id="notes-grid" class="notes-grid"></div>
+        </div>
+      </section>
+
+      <div class="container"><hr class="hairline" /></div>
+
+      <!-- 03 / Open When Mini-Envelopes -->
+      <section id="open-when-section" class="section">
+        <div class="container">
+          <div class="section-intro reveal">
+            <span class="mono-meta section-index">03 / keep for later</span>
+            <h2 class="section-heading">Open when you need it</h2>
+            <p class="section-sub">Three small envelopes tucked aside for rough days in 2027.</p>
+          </div>
+
+          <div id="envelopes-grid" class="envelopes-grid"></div>
+        </div>
+      </section>
+
+      <div class="container"><hr class="hairline" /></div>
+
+      <!-- 04 / Interactive Pick a Petal -->
+      <section id="petal-section" class="section">
+        <div class="container container--narrow">
+          <div class="section-intro reveal">
+            <span class="mono-meta section-index">04 / pick a petal</span>
+            <h2 class="section-heading">Small reminders for the year</h2>
+          </div>
+
+          <div class="petal-box reveal">
+            <div class="petal-box__top">
+              <div id="mini-sunflower" class="mini-sf-btn interactive-flower" role="button" tabindex="0" aria-label="Pick a sunflower petal"></div>
+              <span id="petal-counter" class="mono-meta">tap to pull · 0 / 10</span>
+            </div>
+
+            <blockquote id="petal-quote" class="petal-quote">
+              “Tap the button below to pull a note for 2027.”
+            </blockquote>
+
+            <div class="petal-actions">
+              <button id="pick-petal-btn" class="stamp-btn" type="button">Pick a petal</button>
+              <button id="reset-petals-btn" class="text-action" type="button" hidden>start over</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div class="container"><hr class="hairline" /></div>
+
+      <!-- 05 / The Main Letter -->
+      <section id="letter-section" class="section">
+        <div class="container container--letter">
+          <div class="section-intro reveal">
+            <span class="mono-meta section-index">05 / read this</span>
+            <h2 class="section-heading">For 2027</h2>
+          </div>
+
+          <article class="letter-sheet reveal" aria-label="New Year 2027 letter from Fardin to Eva">
+            <div class="letter-top">
+              <span class="mono-meta letter-date">Jan 01, 2027</span>
+              <div id="letter-sprig" class="letter-sprig" aria-hidden="true"></div>
+            </div>
+
+            <p id="letter-greeting" class="letter-greeting"></p>
+            <div id="letter-body" class="letter-body"></div>
+
+            <div class="letter-sign-block">
+              <p id="letter-signoff" class="letter-signoff"></p>
+              <p id="letter-sender" class="letter-sender"></p>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <div class="container"><hr class="hairline" /></div>
+
+      <!-- Closing & Keepsake Finale -->
+      <section id="closing" class="section section--end">
+        <div class="container container--narrow closing-wrap">
+          <div
+            id="closing-flower"
+            class="closing-flower interactive-flower reveal"
+            role="button"
+            tabindex="0"
+            aria-label="Tap the sunflower for warm sparks"
+          ></div>
+
+          <span id="closing-kicker" class="mono-meta section-index reveal">one last thing</span>
+          <h2 id="closing-line" class="closing-heading reveal"></h2>
+          <p class="closing-signoff reveal">
+            Happy New Year Eva, <span class="italic-accent">my sunflower.</span><br />
+            <span class="closing-name">— <span id="closing-sender">Fardin</span></span>
+          </p>
+
+          <div class="keepsake-card-cta closing-keepsake reveal">
+            <div>
+              <span class="mono-meta section-index">keepsake</span>
+              <h3 class="keepsake-heading">Keep a 2027 card on your phone</h3>
+              <p class="keepsake-sub">
+                A quiet sunflower card (story/wallpaper size) with a short note to come back to anytime.
+              </p>
+            </div>
+            <button id="keepsake-btn" class="stamp-btn stamp-btn--paper" type="button">
+              Create card
+            </button>
+          </div>
+        </div>
+
+        <footer class="site-footer container">
+          <div class="footer-row">
+            <p id="footer-text" class="mono-meta"></p>
+            <div class="footer-actions">
+              <button id="spark-btn" class="text-action" type="button">more sparks</button>
+              <span class="sep-dot" aria-hidden="true">·</span>
+              <button id="reply-btn" class="text-action" type="button">copy quick reply</button>
+            </div>
+          </div>
+          <p id="reply-toast" class="reply-toast mono-meta" aria-live="polite"></p>
+        </footer>
+      </section>
+    </main>
+
+    <!-- Thumb-friendly Mobile Bottom Navigation Dock -->
+    <nav id="mobile-dock" class="mobile-dock is-hidden" aria-label="Section shortcuts">
+      <a href="#snapshots" class="dock-link" data-section="snapshots">2026</a>
+      <a href="#notes-section" class="dock-link" data-section="notes-section">notes</a>
+      <a href="#open-when-section" class="dock-link" data-section="open-when-section">open</a>
+      <a href="#letter-section" class="dock-link" data-section="letter-section">letter</a>
+      <a href="#closing" class="dock-link" data-section="closing">save</a>
+    </nav>
+
+    <!-- Snapshot Modal -->
+    <div id="snap-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" hidden>
+      <div class="modal-backdrop" data-close="snap-modal"></div>
+      <div class="modal-box">
+        <button class="modal-x" type="button" data-close="snap-modal" aria-label="Close">×</button>
+        <div id="modal-media" class="modal-media"></div>
+        <p id="modal-frame" class="mono-meta modal-frame"></p>
+        <h3 id="modal-title" class="modal-title"></h3>
+        <p id="modal-note" class="modal-note"></p>
+      </div>
+    </div>
+
+    <!-- Open When Envelope Modal -->
+    <div id="env-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="env-modal-title" hidden>
+      <div class="modal-backdrop" data-close="env-modal"></div>
+      <div class="modal-box modal-box--letter">
+        <button class="modal-x" type="button" data-close="env-modal" aria-label="Close">×</button>
+        <span id="env-modal-stamp" class="modal-stamp"></span>
+        <p class="mono-meta modal-frame">open when…</p>
+        <h3 id="env-modal-title" class="modal-title"></h3>
+        <div id="env-modal-body" class="env-modal-body"></div>
+        <p class="env-modal-sign">— <span id="env-modal-sender">Fardin</span></p>
+      </div>
+    </div>
+
+    <!-- Keepsake PNG Preview Modal -->
+    <div id="keepsake-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="keepsake-modal-title" hidden>
+      <div class="modal-backdrop" data-close="keepsake-modal"></div>
+      <div class="modal-box modal-box--keepsake">
+        <button class="modal-x" type="button" data-close="keepsake-modal" aria-label="Close">×</button>
+        <h3 id="keepsake-modal-title" class="modal-title keepsake-modal-heading">Your 2027 Keepsake</h3>
+        <div class="keepsake-preview-wrap">
+          <img id="keepsake-img" alt="Happy New Year Eva, my sunflower keepsake card" />
+        </div>
+        <div class="keepsake-modal-actions">
+          <a id="keepsake-download" class="stamp-btn" download="happy-new-year-eva-2027.png">Download image</a>
+        </div>
+        <p class="mono-meta keepsake-tip">on iPhone/Android, you can also press &amp; hold to save</p>
+      </div>
+    </div>
+
+    <audio id="custom-audio" loop preload="none"></audio>
+
+    <script src="config.js"></script>
+    <script src="script.js"></script>
+  </body>
+</html>
